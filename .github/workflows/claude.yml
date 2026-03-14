@@ -29,6 +29,11 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+      
+      - name: Project setup (if needed)
+        run: |
+          npm run setup
+          npm run dev:daemon
 
       - name: Run Claude Code
         id: claude
@@ -47,4 +52,22 @@ jobs:
           # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
           # or https://code.claude.com/docs/en/cli-reference for available options
           # claude_args: '--allowed-tools Bash(gh pr:*)'
+          custom_instructions: |
+            The Project is already setup with all the dependencies installed. The server is already running at localhost:3000. Logs from it are being written to logs.txt. If needed, you can query the db logs with the 'sqlite3' cli. If needed, use the mcp__Playwright set of tools to launch a browser and interact with the app.
+          
+          mcp_config: |
+            {
+              "mcpServers": {
+                "playwright": {
+                  "command": "npx",
+                  "args": [
+                    "@playwright/mcp@latest",
+                    "--allowed-origins",
+                    "localhost:3000;cdn.tailwindcss.com;esm.sh"
+                  ],
+                }
+              }
+            }
+
+          allowed-tools: "Bash(npm:*),Bash(sqlite3:*),mcp__Playwright__browser_snapshot,mcp__Playwright__browser__click,mcp__Playwright__fill,mcp__Playwright__goto,mcp__Playwright__wait_for_selector"
 
